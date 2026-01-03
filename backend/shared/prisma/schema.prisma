@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model - represents registered users in the system
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  
+  // Relations
+  wallet       UserWallet?
+  transactions Transaction[]
+  
+  @@map("users")
+}
+
+// UserWallet model - represents a user's digital wallet
+model UserWallet {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  balance   Decimal  @default(0.0) @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("user_wallets")
+}
+
+// Transaction model - represents all financial transactions
+model Transaction {
+  id          String   @id @default(uuid())
+  userId      String
+  type        TransactionType
+  amount      Decimal  @db.Decimal(15, 2)
+  description String?  @db.Text
+  status      TransactionStatus @default(PENDING)
+  referenceId String?  @unique // For linking related transactions (e.g., transfers)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  user User @relation(fields: [userId], references: [id])
+  
+  @@map("transactions")
+}
+
+// Enums for type safety
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  TRANSFER
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+// Indexes for better query performance
+@@index([userId])
+@@index([createdAt])
+@@index([type])
+@@index([status])
+@@index([referenceId])
