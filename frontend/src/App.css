@@ -1,4 +1,4 @@
-/* Digital Wallet App Styles */
+/* Burmese Fund App Styles */
 
 * {
   margin: 0;
@@ -21,6 +21,20 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+/* Auth Layout Override - Remove flexbox constraints for auth pages */
+.app.auth-layout {
+  display: block !important;
+  min-height: 100vh;
+}
+
+.auth-main-content {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  display: block !important;
 }
 
 .main-content {

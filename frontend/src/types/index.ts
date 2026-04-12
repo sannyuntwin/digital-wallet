@@ -32,16 +32,3 @@ export interface Transaction {
   createdAt: string;
   type: 'credit' | 'debit';
 }
-
-// Transfer request interface
-export interface TransferRequest {
-  toWallet: string;
-  amount: number;
-}
-
-// Transfer response interface
-export interface TransferResponse {
-  success: boolean;
-  message: string;
-  transaction?: Transaction;
-}

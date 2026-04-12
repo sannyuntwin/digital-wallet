@@ -2,7 +2,8 @@ import { Routes, Route } from "react-router-dom";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import Dashboard from "../pages/Dashboard";
-import Transfer from "../pages/Transfer";
+import Deposit from "../pages/Deposit";
+import Withdraw from "../pages/Withdraw";
 import Transactions from "../pages/Transactions";
 
 export default function AppRouter() {
@@ -11,7 +12,8 @@ export default function AppRouter() {
       <Route path="/" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/transfer" element={<Transfer />} />
+      <Route path="/deposit" element={<Deposit />} />
+      <Route path="/withdraw" element={<Withdraw />} />
       <Route path="/transactions" element={<Transactions />} />
     </Routes>
   );
