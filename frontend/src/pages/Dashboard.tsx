@@ -42,7 +42,7 @@ export default function Dashboard() {
         // Handle authentication errors
         if (apiError.response?.status === 401 || apiError.response?.status === 403) {
           logout();
-          navigate("/");
+          navigate("/login");
           return;
         }
 
@@ -54,7 +54,7 @@ export default function Dashboard() {
 
     // Check if user is authenticated
     if (!token) {
-      navigate("/");
+      navigate("/login");
       return;
     }
 

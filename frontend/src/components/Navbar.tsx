@@ -24,7 +24,8 @@ export default function Navbar() {
             Burmese Fund
           </Link>
           <div className="nav-links">
-            <Link to="/" className={`nav-link ${isActive('/') ? 'active' : ''}`}>Login</Link>
+            <Link to="/" className={`nav-link ${isActive('/') ? 'active' : ''}`}>Home</Link>
+            <Link to="/login" className={`nav-link ${isActive('/login') ? 'active' : ''}`}>Login</Link>
             <Link to="/register" className={`nav-link ${isActive('/register') ? 'active' : ''}`}>Register</Link>
           </div>
         </div>

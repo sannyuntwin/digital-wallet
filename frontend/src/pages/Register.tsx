@@ -60,7 +60,7 @@ export default function Register() {
       });
 
       alert("Registration successful. Please login.");
-      navigate("/");
+      navigate("/login");
     } catch (err: any) {
       const apiError = err as ApiError;
       if (apiError.response?.data?.errors) {
@@ -243,7 +243,7 @@ export default function Register() {
             Already have an account?{" "}
             <button
               className="link-button"
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/login")}
             >
               Sign In
             </button>

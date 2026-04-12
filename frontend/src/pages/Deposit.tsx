@@ -36,13 +36,13 @@ export default function Deposit() {
         }
         if (apiError.response?.status === 401 || apiError.response?.status === 403) {
           logout();
-          navigate("/");
+          navigate("/login");
         }
       }
     };
 
     if (!token) {
-      navigate("/");
+      navigate("/login");
       return;
     }
 
@@ -85,7 +85,7 @@ export default function Deposit() {
 
       if (apiError.response?.status === 401 || apiError.response?.status === 403) {
         logout();
-        navigate("/");
+        navigate("/login");
         return;
       }
 
