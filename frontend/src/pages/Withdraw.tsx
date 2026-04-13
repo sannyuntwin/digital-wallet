@@ -3,10 +3,8 @@ import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { walletApi } from "../api/axios";
 import { useAuth } from "../context/AuthContext";
+import { useI18n } from "../context/I18nContext";
 import type { ApiError } from "../types";
-import "../styles/Theme.css";
-import "../styles/Dashboard.css";
-import "../styles/Deposit.css";
 
 type FlashMessage = {
   type: "success" | "error";
@@ -19,6 +17,7 @@ export default function Withdraw() {
   const [balance, setBalance] = useState<number | null>(null);
   const [message, setMessage] = useState<FlashMessage | null>(null);
   const { token, user, logout } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -54,13 +53,13 @@ export default function Withdraw() {
     setMessage(null);
 
     if (!user?.id) {
-      setMessage({ type: "error", text: "User not found. Please sign in again." });
+      setMessage({ type: "error", text: t("withdraw.userNotFound") });
       return;
     }
 
     const amountValue = Number(amount);
     if (!Number.isFinite(amountValue) || amountValue <= 0) {
-      setMessage({ type: "error", text: "Please enter a valid amount greater than 0." });
+      setMessage({ type: "error", text: t("withdraw.validationInvalidAmount") });
       return;
     }
 
@@ -69,7 +68,7 @@ export default function Withdraw() {
       const response = await walletApi.post("/wallet/withdraw", { userId: user.id, amount: amountValue });
       setBalance(response?.data.balance ?? balance);
       setAmount("");
-      setMessage({ type: "success", text: "Withdraw successful." });
+      setMessage({ type: "success", text: t("withdraw.success") });
     } catch (err: any) {
       const apiError = err as ApiError;
 
@@ -79,7 +78,7 @@ export default function Withdraw() {
         return;
       }
 
-      setMessage({ type: "error", text: apiError.response?.data?.message || "Withdraw failed." });
+      setMessage({ type: "error", text: apiError.response?.data?.message || t("withdraw.failed") });
     } finally {
       setLoading(false);
     }
@@ -90,12 +89,12 @@ export default function Withdraw() {
       <section className="deposit-shell">
         <div className="deposit-card">
           <div className="deposit-header">
-            <h1>Withdraw Money</h1>
-            <p>Withdraw funds from your Burmese Fund wallet.</p>
+            <h1>{t("withdraw.title")}</h1>
+            <p>{t("withdraw.subtitle")}</p>
           </div>
 
           <div className="deposit-balance-box">
-            <span>Current Balance</span>
+            <span>{t("withdraw.currentBalance")}</span>
             <strong>{balance === null ? "..." : `$${Number(balance).toFixed(2)}`}</strong>
           </div>
 
@@ -106,7 +105,7 @@ export default function Withdraw() {
           )}
 
           <form className="deposit-form" onSubmit={handleWithdraw}>
-            <label htmlFor="amount">Amount</label>
+            <label htmlFor="amount">{t("withdraw.amount")}</label>
             <input
               id="amount"
               type="number"
@@ -120,10 +119,10 @@ export default function Withdraw() {
 
             <div className="deposit-actions">
               <button type="button" className="dashboard-btn dashboard-btn-secondary" onClick={() => navigate("/dashboard")}>
-                Back
+                {t("withdraw.back")}
               </button>
               <button type="submit" className="dashboard-btn dashboard-btn-danger" disabled={loading}>
-                {loading ? "Withdrawing..." : "Withdraw"}
+                {loading ? t("withdraw.withdrawing") : t("withdraw.withdraw")}
               </button>
             </div>
           </form>

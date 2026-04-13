@@ -1,11 +1,12 @@
 import { useState } from "react";
 import api from "../api/axios";
+import { useI18n } from "../context/I18nContext";
 import { useNavigate } from "react-router-dom";
 import type { FormErrors, ApiError } from "../types";
-import "../styles/Theme.css";
 
 export default function Register() {
   const navigate = useNavigate();
+  const { t } = useI18n();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,13 +18,13 @@ export default function Register() {
 
   const validateEmail = (email: string): string | undefined => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email) return "Email is required";
-    if (!emailRegex.test(email)) return "Please enter a valid email address";
+    if (!email) return t("register.validation.emailRequired");
+    if (!emailRegex.test(email)) return t("register.validation.emailInvalid");
   };
 
   const validatePassword = (password: string): string | undefined => {
-    if (!password) return "Password is required";
-    if (password.length < 6) return "Password must be at least 6 characters long";
+    if (!password) return t("register.validation.passwordRequired");
+    if (password.length < 6) return t("register.validation.passwordMin");
   };
 
   const validateForm = (): boolean => {
@@ -36,9 +37,9 @@ export default function Register() {
     if (passwordError) newErrors.password = passwordError;
 
     if (!confirmPassword) {
-      newErrors.confirmPassword = "Please confirm your password";
+      newErrors.confirmPassword = t("register.validation.confirmRequired");
     } else if (password !== confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match";
+      newErrors.confirmPassword = t("register.validation.confirmMismatch");
     }
 
     setErrors(newErrors);
@@ -59,7 +60,7 @@ export default function Register() {
         password,
       });
 
-      alert("Registration successful. Please login.");
+      alert(t("register.successAlert"));
       navigate("/login");
     } catch (err: any) {
       const apiError = err as ApiError;
@@ -67,7 +68,7 @@ export default function Register() {
         setErrors(apiError.response.data.errors);
       } else {
         setErrors({
-          general: apiError.response?.data?.message || "Registration failed. Please try again."
+          general: apiError.response?.data?.message || t("register.errors.failed")
         });
       }
     } finally {
@@ -105,8 +106,8 @@ export default function Register() {
               </defs>
             </svg>
           </div>
-          <h1>Create Account</h1>
-          <p>Start your Burmese Fund journey</p>
+          <h1>{t("register.title")}</h1>
+          <p>{t("register.subtitle")}</p>
         </div>
 
         {errors.general && (
@@ -120,12 +121,12 @@ export default function Register() {
 
         <div className="auth-form">
           <div className="input-group">
-            <label htmlFor="email">Email Address</label>
+            <label htmlFor="email">{t("register.emailLabel")}</label>
             <div className="input-wrapper">
               <input
                 id="email"
                 type="email"
-                placeholder="Enter your email"
+                placeholder={t("register.emailPlaceholder")}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -147,12 +148,12 @@ export default function Register() {
           </div>
 
           <div className="input-group">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{t("register.passwordLabel")}</label>
             <div className="input-wrapper">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                placeholder="Create a password"
+                placeholder={t("register.passwordPlaceholder")}
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
@@ -185,12 +186,12 @@ export default function Register() {
           </div>
 
           <div className="input-group">
-            <label htmlFor="confirmPassword">Confirm Password</label>
+            <label htmlFor="confirmPassword">{t("register.confirmPasswordLabel")}</label>
             <div className="input-wrapper">
               <input
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
-                placeholder="Confirm your password"
+                placeholder={t("register.confirmPasswordPlaceholder")}
                 value={confirmPassword}
                 onChange={(e) => {
                   setConfirmPassword(e.target.value);
@@ -230,22 +231,22 @@ export default function Register() {
             {loading ? (
               <>
                 <div className="spinner"></div>
-                Creating account...
+                {t("register.creatingAccount")}
               </>
             ) : (
-              "Create Account"
+              t("register.createAccount")
             )}
           </button>
         </div>
 
         <div className="auth-footer">
           <p>
-            Already have an account?{" "}
+            {t("register.alreadyHaveAccount")}{" "}
             <button
               className="link-button"
               onClick={() => navigate("/login")}
             >
-              Sign In
+              {t("register.signIn")}
             </button>
           </p>
         </div>

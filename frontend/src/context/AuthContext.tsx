@@ -1,4 +1,5 @@
 import { createContext, useState, useContext, useEffect } from "react";
+import { jwtDecode } from "jwt-decode";
 
 export type User = {
   id: number;
@@ -12,24 +13,6 @@ export type AuthContextType = {
   logout: () => void;
 };
 
-const parseJwtUser = (token: string): User | null => {
-  const parts = token.split(".");
-  if (parts.length < 2) {
-    return null;
-  }
-
-  try {
-    const payload = JSON.parse(atob(parts[1])) as Partial<User>;
-    if (typeof payload.id === "number" && typeof payload.email === "string") {
-      return { id: payload.id, email: payload.email };
-    }
-  } catch {
-    return null;
-  }
-
-  return null;
-};
-
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
@@ -38,15 +21,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (token) {
-      const parsedUser = parseJwtUser(token);
-      if (parsedUser) {
-        setUser(parsedUser);
-      } else {
-        console.error("Invalid token payload");
+      try {
+        const decoded = jwtDecode<User>(token);
+        setUser(decoded);
+      } catch (error) {
+        console.error("Invalid token", error);
         localStorage.removeItem("token");
         setToken(null);
         setUser(null);
-      } 
+      }
     } else {
       setUser(null);
     }

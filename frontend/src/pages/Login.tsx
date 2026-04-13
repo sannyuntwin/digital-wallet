@@ -1,9 +1,9 @@
 import { useState } from "react";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
+import { useI18n } from "../context/I18nContext";
 import { useNavigate } from "react-router-dom";
 import type { FormErrors, ApiError } from "../types";
-import "../styles/Theme.css";
 
 export default function Login() {
   const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
@@ -14,12 +14,13 @@ export default function Login() {
   const [demoLoading, setDemoLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   const validateEmail = (email: string): string | undefined => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email) return "Email is required";
-    if (!emailRegex.test(email)) return "Please enter a valid email address";
+    if (!email) return t("login.validation.emailRequired");
+    if (!emailRegex.test(email)) return t("login.validation.emailInvalid");
   };
 
   const validateForm = (): boolean => {
@@ -29,7 +30,7 @@ export default function Login() {
     if (emailError) newErrors.email = emailError;
 
     if (!password) {
-      newErrors.password = "Password is required";
+      newErrors.password = t("login.validation.passwordRequired");
     }
 
     setErrors(newErrors);
@@ -54,7 +55,7 @@ export default function Login() {
         setErrors(apiError.response.data.errors);
       } else {
         setErrors({
-          general: apiError.response?.data?.message || "Login failed. Please check your credentials."
+          general: apiError.response?.data?.message || t("login.errors.failed")
         });
       }
     } finally {
@@ -82,7 +83,7 @@ export default function Login() {
     } catch (err: any) {
       const apiError = err as ApiError;
       setErrors({
-        general: apiError.response?.data?.message || "Demo login failed."
+        general: apiError.response?.data?.message || t("login.errors.demoFailed")
       });
     } finally {
       setDemoLoading(false);
@@ -113,8 +114,8 @@ export default function Login() {
               </defs>
             </svg>
           </div>
-          <h1>Welcome Back</h1>
-          <p>Sign in to your Burmese Fund account</p>
+          <h1>{t("login.title")}</h1>
+          <p>{t("login.subtitle")}</p>
         </div>
 
         {errors.general && (
@@ -128,12 +129,12 @@ export default function Login() {
 
         <div className="auth-form">
           <div className="input-group">
-            <label htmlFor="email">Email Address</label>
+            <label htmlFor="email">{t("login.emailLabel")}</label>
             <div className="input-wrapper">
               <input
                 id="email"
                 type="email"
-                placeholder="Enter your email"
+                placeholder={t("login.emailPlaceholder")}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -155,12 +156,12 @@ export default function Login() {
           </div>
 
           <div className="input-group">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{t("login.passwordLabel")}</label>
             <div className="input-wrapper">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                placeholder="Enter your password"
+                placeholder={t("login.passwordPlaceholder")}
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
@@ -200,10 +201,10 @@ export default function Login() {
             {loading ? (
               <>
                 <div className="spinner"></div>
-                Signing in...
+                {t("login.signingIn")}
               </>
             ) : (
-              "Sign In"
+              t("login.signIn")
             )}
           </button>
 
@@ -211,22 +212,21 @@ export default function Login() {
             <button
               onClick={handleDemoLogin}
               disabled={demoLoading}
-              className={`auth-button ${demoLoading ? 'loading' : ''}`}
-              style={{ background: "linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%)" }}
+              className={`auth-button auth-button-demo ${demoLoading ? 'loading' : ''}`}
             >
-              {demoLoading ? "Entering Demo..." : "Enter Demo"}
+              {demoLoading ? t("login.enteringDemo") : t("login.enterDemo")}
             </button>
           )}
         </div>
 
         <div className="auth-footer">
           <p>
-            Don't have an account?{" "}
+            {t("login.noAccount")}{" "}
             <button
               className="link-button"
               onClick={() => navigate("/register")}
             >
-              Create Account
+              {t("login.createAccount")}
             </button>
           </p>
         </div>

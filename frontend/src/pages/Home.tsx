@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
+import { useI18n } from "../context/I18nContext";
 import type { ApiError } from "../types";
-import "../styles/Home.css";
 
 export default function Home() {
   const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
   const { token, login } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [demoLoading, setDemoLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +26,7 @@ export default function Home() {
       navigate("/dashboard");
     } catch (err: any) {
       const apiError = err as ApiError;
-      setError(apiError.response?.data?.message || "Demo is temporarily unavailable.");
+      setError(apiError.response?.data?.message || t("home.demoUnavailable"));
     } finally {
       setDemoLoading(false);
     }
@@ -34,32 +35,29 @@ export default function Home() {
   return (
     <main className="home-page">
       <section className="home-hero">
-        <p className="home-kicker">Burmese Fund</p>
-        <h1>Modern Digital Wallet for Daily Money Management</h1>
-        <p>
-          Burmese Fund helps users register, sign in, deposit money, withdraw money,
-          and review wallet history in one simple and secure experience.
-        </p>
+        <p className="home-kicker">{t("home.kicker")}</p>
+        <h1>{t("home.title")}</h1>
+        <p>{t("home.description")}</p>
 
         <div className="home-cta">
           {token ? (
             <button className="home-btn home-btn-primary" onClick={() => navigate("/dashboard")}>
-              Go to Dashboard
+              {t("home.goDashboard")}
             </button>
           ) : (
             <>
               <button className="home-btn home-btn-primary" onClick={() => navigate("/login")}>
-                Login
+                {t("home.login")}
               </button>
               <button className="home-btn home-btn-outline" onClick={() => navigate("/register")}>
-                Create Account
+                {t("home.createAccount")}
               </button>
               <button
                 className="home-btn home-btn-demo"
                 onClick={handleDemoEnter}
                 disabled={demoLoading}
               >
-                {demoLoading ? "Opening Demo..." : "Try Demo"}
+                {demoLoading ? t("home.openingDemo") : t("home.tryDemo")}
               </button>
             </>
           )}
@@ -67,25 +65,43 @@ export default function Home() {
 
         {!token && (
           <p className="home-demo-note">
-            {DEMO_MODE ? "Demo mode is active for sales previews." : "Demo account is available for sales previews."}
+            {DEMO_MODE ? t("home.demoModeActive") : t("home.demoAvailable")}
           </p>
         )}
 
         {error && <p className="home-demo-error">{error}</p>}
       </section>
 
+      <section className="home-market-strip">
+        <article className="home-market-card">
+          <p>{t("home.marketCard1Label")}</p>
+          <strong>4,743.280</strong>
+          <span className="is-down">-0.14%</span>
+        </article>
+        <article className="home-market-card">
+          <p>{t("home.marketCard2Label")}</p>
+          <strong>1,982.41</strong>
+          <span className="is-up">+1.67%</span>
+        </article>
+        <article className="home-market-card">
+          <p>{t("home.marketCard3Label")}</p>
+          <strong>$221,379.08</strong>
+          <span className="is-up">+12.5%</span>
+        </article>
+      </section>
+
       <section className="home-features">
         <article>
-          <h3>Fast Access</h3>
-          <p>Register and login quickly with a clean flow built for real users.</p>
+          <h3>{t("home.feature1Title")}</h3>
+          <p>{t("home.feature1Text")}</p>
         </article>
         <article>
-          <h3>Wallet Actions</h3>
-          <p>Deposit and withdraw money with clear balance updates in real time.</p>
+          <h3>{t("home.feature2Title")}</h3>
+          <p>{t("home.feature2Text")}</p>
         </article>
         <article>
-          <h3>History Tracking</h3>
-          <p>Review transaction history to keep your account activity transparent.</p>
+          <h3>{t("home.feature3Title")}</h3>
+          <p>{t("home.feature3Text")}</p>
         </article>
       </section>
     </main>
