@@ -1,8 +1,9 @@
 import axios from "axios";
 import { mockAuthApi, mockTransactionApi, mockWalletApi } from "./mockApi";
 
-const API_BASE = "http://localhost:8000/api";
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
+const ENV_DEMO_MODE = import.meta.env.VITE_DEMO_MODE;
+const DEMO_MODE = ENV_DEMO_MODE === "true" || (!ENV_DEMO_MODE && !import.meta.env.VITE_API_BASE_URL);
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:8000/api" : "/api")).replace(/\/+$/, "");
 
 type ApiResult<T = any> = Promise<{ data: T }>;
 
