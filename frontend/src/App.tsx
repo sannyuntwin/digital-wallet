@@ -5,7 +5,6 @@ import Navbar from "./components/Navbar";
 import AppRouter from "./router/AppRouter";
 import "./App.css";
 
-
 function AppContent() {
   const location = useLocation();
   
